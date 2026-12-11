@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LokaGo Framework Documentation</title>
+  <meta name="description" content="LokaGo documentation: setup, application structure, routing, modules, configuration, database, and testing.">
+  <style>
+    :root{
+      --bg:#f6f7f9; --surface:#ffffff; --surface-2:#fbfbfc; --text:#1f2937; --muted:#6b7280;
+      --border:#e5e7eb; --primary:#dd4814; --primary-soft:#fff3ef; --code:#0f172a;
+      --ok:#166534; --warn:#92400e; --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.05);
+      --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+      --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:var(--sans);color:var(--text);background:var(--bg);line-height:1.65}
+    a{color:var(--primary);text-decoration:none} a:hover{text-decoration:underline}
+    code,pre{font-family:var(--mono)}
+    code{background:#f3f4f6;padding:.15rem .35rem;border-radius:6px;font-size:.9em}
+    pre{background:#111827;color:#e5e7eb;padding:16px 18px;border-radius:10px;overflow:auto;line-height:1.55;margin:12px 0}
+    pre code{background:transparent;padding:0;color:inherit}
+    .layout{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+    .sidebar{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:24px 18px;border-right:1px solid var(--border);background:#fff}
+    .brand{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+    .logo{width:42px;height:42px;border-radius:10px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px}
+    .brand h1{font-size:20px;margin:0;line-height:1.2}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+    .nav-title{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin:18px 0 8px}
+    .nav a{display:block;padding:8px 10px;border-radius:8px;color:#374151;font-size:14px}
+    .nav a:hover{background:#f9fafb;text-decoration:none;color:var(--primary)}
+    main{padding:28px 28px 60px;max-width:1180px}
+    .hero{background:linear-gradient(180deg,#fff, #fff8f5);border:1px solid #f3d7cd;border-radius:16px;padding:28px 28px 24px;box-shadow:var(--shadow);margin-bottom:24px}
+    .badge{display:inline-block;background:var(--primary-soft);color:var(--primary);border:1px solid #f7d8ce;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+    .hero h2{margin:12px 0 8px;font-size:36px;line-height:1.2;letter-spacing:-.02em}
+    .hero p{margin:0;color:#4b5563;max-width:860px;font-size:17px}
+    .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .meta span{font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--border);padding:6px 10px;border-radius:999px}
+    section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin:18px 0;box-shadow:var(--shadow)}
+    h3{margin:0 0 10px;font-size:26px;line-height:1.25;letter-spacing:-.01em}
+    h4{margin:20px 0 8px;font-size:17px}
+    p{margin:10px 0} ul,ol{margin:10px 0 10px 20px} li{margin:6px 0}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .card{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:16px}
+    .card h4{margin-top:0}
+    .callout{padding:14px 16px;border-radius:10px;border:1px solid var(--border);background:#fafafa;margin:14px 0}
+    .callout.ok{background:#f0fdf4;border-color:#bbf7d0}
+    .callout.warn{background:#fffbeb;border-color:#fde68a}
+    .callout strong{display:block;margin-bottom:4px}
+    table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+    th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+    th{color:#374151;background:#fafafa}
+    .small{font-size:13px;color:var(--muted)}
+    .footer{color:var(--muted);font-size:13px;padding:10px 4px}
+    @media (max-width: 980px){
+      .layout{grid-template-columns:1fr}
+      .sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--border)}
+      main{padding:20px}
+      .grid{grid-template-columns:1fr}
+      .hero h2{font-size:30px}
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="logo" src="../public/LokaGo.png" alt="LokaGo logo" style="margin-top: -30px; width:200px; height: auto; background-color: #fff;">
+    </div>
+    <nav class="nav">
+      <div class="nav-title">Version 0.5.0</div>
+      <div class="nav-title">Getting Started</div>
+      <a href="#overview">Overview</a>
+      <a href="#quickstart">Quick Start</a>
+      <a href="#structure">Project Structure</a>
+      <a href="#for-php">For PHP Developers</a>
+      <a href="#for-go">For Go Developers</a>
+      <div class="nav-title">Core Concepts</div>
+      <a href="#lifecycle">Lifecycle / Boot Order</a>
+      <a href="#routing">Routing & Controllers</a>
+      <a href="#response">JSON Response Template</a>
+      <a href="#modules">Modules (DDD-Friendly)</a>
+      <a href="#config">Configuration & Environment</a>
+      <a href="#database">Database & Migrations</a>
+      <a href="#security">Security Defaults</a>
+      <a href="#static">Public Static Files</a>
+      <div class="nav-title">Operations</div>
+      <a href="#cli">CLI Commands</a>
+      <a href="#testing">Testing & Quality</a>
+      <a href="#best-practices">Best Practices</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="hero" id="overview">
+      <h2>Build Go applications with a familiar workflow</h2>
+      <p>LokaGo is a Go framework for building modular monolith applications. It brings together the pieces commonly needed in a web application—routing, middleware, configuration, database migrations, and a CLI—while keeping application wiring visible and Go code explicit. Developers coming from PHP frameworks will recognize the workflow; Go developers can keep working with familiar language and standard-library conventions.</p>
+      <div class="meta">
+        <span>Go 1.22+</span>
+        <span>Modular Monolith</span>
+        <span>DDD-Friendly</span>
+        <span>Standard JSON Envelope</span>
+        <span>Config + ENV</span>
+      </div>
+    </div>
+
+    <section id="quickstart">
+      <h3>Quick Start</h3>
+      <p>You can run the starter application without configuring a database:</p>
+      <pre><code>go run .
+# open http://localhost:8080</code></pre>
+      <p>The starter application registers the following routes:</p>
+      <table>
+        <tr><th>Endpoint</th><th>Description</th></tr>
+        <tr><td><code>GET /</code></td><td>Welcome page (HTML)</td></tr>
+        <tr><td><code>GET /health</code></td><td>Health status (JSON envelope)</td></tr>
+        <tr><td><code>GET /health/live</code></td><td>Liveness check</td></tr>
+        <tr><td><code>GET /health/ready</code></td><td>Readiness check</td></tr>
+        <tr><td><code>GET /api/example</code></td><td>Example <code>JSONOK</code> response</td></tr>
+        <tr><td><code>POST /api/example</code></td><td>Example <code>JSONCreated</code> response</td></tr>
+        <tr><td><code>GET /api/example/message</code></td><td>Example <code>JSONMessage</code> response</td></tr>
+        <tr><td><code>GET /api/example/success</code></td><td>Example <code>JSONSuccess</code> response</td></tr>
+        <tr><td><code>GET /api/example/paginated</code></td><td>Example response with pagination metadata</td></tr>
+        <tr><td><code>GET /api/example/fail</code></td><td>Example <code>JSONFail</code> response</td></tr>
+        <tr><td><code>GET /public/*</code></td><td>Static files served from <code>./public</code></td></tr>
+      </table>
+    </section>
+
+    <section id="structure">
+      <h3>Project Structure</h3>
+      <pre><code>.
+├── app/
+│   ├── bootstrap/        # application wiring (composition root)
+│   ├── controllers/      # app-level controllers (example: welcome)
+│   ├── middleware/       # app middleware stack
+│   ├── providers/        # service providers (app, middleware, security)
+│   ├── application.go    # core application lifecycle
+│   └── health.go         # health endpoints
+├── cmd/lokago/           # LokaGo CLI
+├── config/               # YAML config (app.yaml)
+├── database/
+│   ├── migrations/
+│   └── seeders/
+├── docs/html/            # static HTML documentation
+├── modules/              # business modules (modular monolith)
+│   └── example/          # public example module
+├── pkg/                  # framework core packages (reusable)
+├── public/               # public static assets (/public/*)
+├── tests/
+├── main.go
+└── go.mod</code></pre>
+      <div class="callout">
+        <strong>Where code belongs</strong>
+        Keep these boundaries in mind: <code>pkg/*</code> holds reusable framework packages, <code>app/*</code> wires the application and manages its lifecycle, and <code>modules/*</code> contains business features.
+      </div>
+    </section>
+    <section id="for-php">
+      <h3>For PHP Developers</h3>
+      <p>If you have worked with Laravel or another PHP framework, several parts of LokaGo will look familiar: routes, controllers, middleware, providers, configuration, migrations, and CLI commands. The main difference is how they are connected. LokaGo uses explicit Go code for dependency setup and application wiring rather than relying on framework magic.</p>
+      <table>
+        <tr><th>Familiar concept</th><th>In LokaGo</th><th>Notes</th></tr>
+        <tr><td>Route definitions</td><td><code>app/bootstrap/app.go</code> (RegisterRoutes) + <code>modules/*/routes.go</code> (module <code>Routes</code>)</td><td>App-level routes go in bootstrap; domain routes can live inside modules (kept separate from <code>module.go</code>).</td></tr>
+        <tr><td>Controllers</td><td><code>app/controllers</code> or <code>modules/&lt;name&gt;/presentation</code></td><td>Handlers use <code>func(*lokagohttp.Context) error</code>.</td></tr>
+        <tr><td>Service providers</td><td><code>app/providers/*</code> + <code>pkg/provider</code></td><td>Used for explicit dependency and infrastructure wiring.</td></tr>
+        <tr><td>Config + <code>.env</code></td><td><code>config/app.yaml</code> + <code>.env</code> + <code>APP_*</code> env overrides</td><td>Example: <code>app.name</code> can be overridden by <code>APP_NAME</code>.</td></tr>
+        <tr><td>Middleware</td><td><code>app/middleware</code> + <code>pkg/http</code></td><td>Global middleware is configured in <code>MiddlewareProvider</code>.</td></tr>
+        <tr><td>CLI tooling</td><td><code>go run ./cmd/lokago ...</code></td><td>Includes commands for serving, modules, migrations, and scaffolding.</td></tr>
+        <tr><td>Feature modules</td><td><code>modules/&lt;domain&gt;</code></td><td>Recommended structure: domain/application/infrastructure/presentation.</td></tr>
+      </table>
+      <div class="callout warn">
+        <strong>A difference worth knowing</strong>
+        Dependencies are registered and resolved explicitly. This means you can follow how a controller or service is constructed by reading the application code, which also makes those dependencies easier to replace in tests.
+      </div>
+    </section>
+
+    <section id="for-go">
+      <h3>For Go Developers</h3>
+      <div class="grid">
+        <div class="card">
+          <h4>What stays familiar</h4>
+          <ul>
+            <li>Handlers built around <code>net/http</code> semantics (wrapped by a lightweight <code>Context</code>).</li>
+            <li>Context-aware request handling and explicit error returns.</li>
+            <li>Clear package boundaries and straightforward composition.</li>
+            <li>A visible composition root in <code>app/bootstrap</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>What LokaGo provides</h4>
+          <ul>
+            <li>Consistent app lifecycle (boot/shutdown).</li>
+            <li>Module registry with dependency ordering.</li>
+            <li>A standard JSON response envelope.</li>
+            <li>Ready-to-use primitives for config, middleware, security, DB, and routing.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="small">Keep the usual Go habits: define small interfaces where they help separate components, use concrete types in infrastructure code, and avoid adding abstractions without a clear need.</p>
+    </section>
+    <section id="lifecycle">
+      <h3>Lifecycle / Boot Order</h3>
+      <p>The application starts in a defined order. Configuration and dependencies are registered first; modules mount their routes only after providers and modules have completed their boot steps.</p>
+      <pre><code>Application.Boot()
+1. Load .env
+2. Load config (config/app.yaml + APP_* environment overrides)
+3. Provider.Register(app)
+4. Module.RegisterAll(app)      // bind services/controllers
+5. Provider.Boot(app)           // infrastructure: db/security/etc.
+6. Module.BootAll(app)
+7. Module.MountRoutes(app)      // routes mounted after infrastructure is ready</code></pre>
+      <div class="callout ok">
+        <strong>Why the order matters</strong>
+        A module may depend on services created by a provider, such as a database connection. Mounting routes after the boot steps gives those dependencies a chance to become available before handlers are registered.
+      </div>
+    </section>
+
+    <section id="routing">
+      <h3>Routing & Controllers</h3>
+      <h4>App-level route registration (bootstrap)</h4>
+      <pre><code class="language-go">func RegisterRoutes(a *app.Application) {
+    welcome := controllers.NewWelcomeController(a.ConfigTyped())
+    r := a.RouterTyped()
+
+    r.Get("/", welcome.Index)
+    r.Static("/public", "./public")
+}</code></pre>
+
+      <h4>A controller handler</h4>
+      <pre><code class="language-go">func (c *WelcomeController) Index(ctx *lokagohttp.Context) error {
+    return ctx.String(200, "hello")
+}
+
+// JSON response (recommended: use the standard envelope)
+func (c *UserController) Show(ctx *lokagohttp.Context) error {
+    return ctx.JSONOK(map[string]any{"id": 1, "name": "Alice"})
+}</code></pre>
+
+      <h4>Route parameters</h4>
+      <pre><code class="language-go">r.Get("/users/{id}", func(c *lokagohttp.Context) error {
+    id := c.Param("id")
+    return c.JSONOK(map[string]any{"id": id})
+})</code></pre>
+    </section>
+
+    <section id="response">
+      <h3>JSON response format</h3>
+      <p>The response helpers return a consistent JSON structure. Using the same format across endpoints makes API responses easier for clients to handle.</p>
+
+      <h4>Response shape</h4>
+      <pre><code>{
+  "success": true,
+  "message": "optional message",
+  "data": { ... },
+  "meta": { ... },
+  "error": { "code": "...", "message": "...", "details": { ... } },
+  "request_id": "..." // included when a request id is available
+}</code></pre>
+
+      <h4>Response helpers on <code>*lokagohttp.Context</code></h4>
+      <table>
+        <tr><th>Method</th><th>Use for</th><th>Typical status</th></tr>
+        <tr><td><code>JSONOK(data)</code></td><td>Simple success response</td><td>200</td></tr>
+        <tr><td><code>JSONCreated(data)</code></td><td>Resource created successfully</td><td>201</td></tr>
+        <tr><td><code>JSONMessage(status, message)</code></td><td>Success without a data payload</td><td>200/202/etc.</td></tr>
+        <tr><td><code>JSONSuccess(status, message, data, meta)</code></td><td>Custom success (message/meta/pagination)</td><td>Custom</td></tr>
+        <tr><td><code>JSONFail(status, code, message, details)</code></td><td>Structured error response</td><td>4xx/5xx</td></tr>
+        <tr><td><code>JSON(status, v)</code></td><td>Raw JSON (when you need a custom format)</td><td>Custom</td></tr>
+      </table>
+
+      <h4>Examples</h4>
+      <pre><code class="language-go">func (c *Controller) Show(ctx *lokagohttp.Context) error {
+    return ctx.JSONOK(map[string]any{"id": 1, "name": "Alice"})
+}
+
+func (c *Controller) Store(ctx *lokagohttp.Context) error {
+    return ctx.JSONCreated(map[string]any{"id": 2, "name": "Bob"})
+}
+
+func (c *Controller) Message(ctx *lokagohttp.Context) error {
+    return ctx.JSONMessage(200, "operation completed")
+}
+
+func (c *Controller) List(ctx *lokagohttp.Context) error {
+    return ctx.JSONSuccess(200, "paginated example", []map[string]any{
+        {"id": 1, "name": "Alice"},
+    }, lokagohttp.PaginationMeta{
+        Page: 1, PerPage: 10, Total: 1, TotalPages: 1,
+    })
+}
+
+func (c *Controller) Fail(ctx *lokagohttp.Context) error {
+    return ctx.JSONFail(400, "bad_request", "invalid request example", map[string]any{
+        "field": "name",
+    })
+}</code></pre>
+
+      <div class="callout ok">
+        <strong>When to use each method</strong>
+        Use <code>JSONOK</code>, <code>JSONCreated</code>, and <code>JSONFail</code> for the usual API responses. Reach for <code>JSON()</code> when an endpoint must return a format that does not fit the standard envelope.
+      </div>
+    </section>
+    <section id="modules">
+      <h3>Modules (DDD-Friendly Modular Monolith)</h3>
+      <p>Put business features in <code>modules/&lt;name&gt;</code>. Each module follows a small contract and is registered with the application, so modules can be added without moving domain code into the framework itself.</p>
+
+      <h4>A suggested module layout</h4>
+      <pre><code>modules/user/
+├── domain/           # entities, value objects, domain rules (pure)
+├── application/      # use cases/services, ports/interfaces
+├── infrastructure/   # DB repositories, external adapters
+├── presentation/     # HTTP controllers/DTOs/handlers
+├── routes.go         # route mounting (separate file to keep module.go small)
+├── provider.go       # (optional) module wiring
+└── module.go         # module identity + dependency registration</code></pre>
+
+      <h4>Implementing the module contract</h4>
+      <p>Keep <code>module.go</code> focused on identity and dependency registration. Put route mounting in <code>routes.go</code> (same package) so it stays clean as controllers grow.</p>
+      <pre><code class="language-go">// module.go
+type Module struct{}
+
+func (Module) Name() string { return "example" }
+
+func (Module) Register(app module.App) error {
+    return container.Bind[*presentation.Controller](app.Container(),
+        func(_ *container.Container) (*presentation.Controller, error) {
+            return presentation.NewController(), nil
+        })
+}</code></pre>
+
+      <pre><code class="language-go">// routes.go
+func (Module) Routes(app module.App) error {
+    ctrl, err := container.Resolve[*presentation.Controller](app.Container())
+    if err != nil { return err }
+
+    r := app.Router()
+    r.Get("/api/example", ctrl.Index)
+    r.Post("/api/example", ctrl.Created)
+    return nil
+}</code></pre>
+
+      <div class="callout">
+        <strong>Tip</strong>
+        For larger modules, split route helpers by feature (for example <code>routes_user.go</code>, <code>routes_order.go</code>) while keeping <code>Routes(app module.App)</code> as the single entry point.
+      </div>
+
+      <div class="callout">
+        <strong>Keeping module boundaries clear</strong>
+        <ul>
+          <li>Keep <code>domain</code> free from DB/HTTP framework imports.</li>
+          <li>Use interfaces (ports) in <code>application</code>, not direct <code>*sql.DB</code> usage.</li>
+          <li>Implement ports in <code>infrastructure</code> (repositories/adapters).</li>
+          <li>Map request/response DTOs in <code>presentation</code>; avoid leaking raw persistence models.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="config">
+      <h3>Configuration & Environment</h3>
+      <p>LokaGo reads its base configuration from <code>config/app.yaml</code>. Environment variables can override individual values, which is useful when the same application runs in local, staging, and production environments.</p>
+      <pre><code># config/app.yaml
+name: lokago
+env: local
+port: 8080
+
+http:
+  max_body_bytes: 2097152
+  request_timeout_seconds: 30
+  cors_origin: ""
+  rate_limit: 120
+  rate_window_seconds: 60
+  trusted_proxies: []
+
+db:
+  enabled: false
+  driver: postgres
+  dsn: ""
+  auto_migrate: false</code></pre>
+
+      <h4>Environment overrides</h4>
+      <p>Environment variable names are formed from the configuration path by using uppercase letters and underscores. For example:</p>
+      <ul>
+        <li><code>app.name</code> → <code>APP_NAME</code></li>
+        <li><code>http.cors_origin</code> → <code>HTTP_CORS_ORIGIN</code></li>
+        <li><code>db.dsn</code> → <code>DB_DSN</code></li>
+      </ul>
+      <pre><code>APP_NAME=LokaGo
+APP_PORT=8080
+DB_ENABLED=true
+DB_DRIVER=sqlite
+DB_DSN=storage/app.db</code></pre>
+    </section>
+    <section id="database">
+      <h3>Database & Migrations</h3>
+      <p>Database support is optional. It is disabled in the starter configuration, so you can run the application before choosing or configuring a database.</p>
+
+      <h4>Enable SQLite for local development</h4>
+      <pre><code class="language-yaml">db:
+  enabled: true
+  driver: sqlite
+  dsn: "storage/app.db"
+  auto_migrate: false</code></pre>
+
+      <h4>PostgreSQL configuration</h4>
+      <pre><code class="language-yaml">db:
+  enabled: true
+  driver: pgx
+  dsn: "postgres://user:password@localhost:5432/app?sslmode=disable"
+  auto_migrate: false</code></pre>
+      <p class="small">For PostgreSQL, the driver must be included in the application build. One option is to import <code>github.com/jackc/pgx/v5/stdlib</code>.</p>
+
+      <h4>Migration commands</h4>
+      <pre><code>go run ./cmd/lokago migrate
+go run ./cmd/lokago migrate:status
+go run ./cmd/lokago migrate:rollback</code></pre>
+
+      <div class="callout">
+        <strong>Migration behavior</strong>
+        Automatic migrations run only when <code>db.auto_migrate=true</code>. The migration system can load migrations from the application-level migration directory and from modules.
+      </div>
+    </section>
+
+    <section id="security">
+      <h3>Security Defaults (Framework)</h3>
+      <p>The framework includes several security-related controls. Most are opt-in or require explicit configuration; review each setting before deploying the application.</p>
+      <table>
+        <tr><th>Area</th><th>Default / Behavior</th></tr>
+        <tr><td>CORS</td><td>Disabled by default. Enabled only when <code>http.cors_origin</code> is explicitly configured.</td></tr>
+        <tr><td>JWT Bearer</td><td>Fails closed when secret/keyset is missing. Validates <code>alg=HS256</code> and requires <code>sub</code> and <code>exp</code>.</td></tr>
+        <tr><td>JWT Policy</td><td>Supports issuer/audience, leeway, revoked JTI list, and key rotation (<code>kid</code> + keyset).</td></tr>
+        <tr><td>RBAC</td><td>Permission middleware is available (<code>RequirePermission</code>).</td></tr>
+        <tr><td>Trusted Proxies</td><td>Forwarded headers (<code>X-Forwarded-For</code>, <code>X-Real-IP</code>, <code>X-Forwarded-Proto</code>) are trusted only for configured proxy IPs/CIDRs.</td></tr>
+        <tr><td>Request Limits</td><td>Body size limit and request timeout are supported via config.</td></tr>
+        <tr><td>Session Store Primitive</td><td>In-memory and DB-backed stores are available (token hash stored). The starter app does not enable an auth session flow by default.</td></tr>
+      </table>
+
+      <div class="callout warn">
+        <strong>Application security is still your responsibility</strong>
+        These are building blocks, not a complete authentication system. Before going to production, implement the flows your application needs: sign-in and sign-out, session lifecycle, token revocation, audit logging, and an appropriate rate-limiting policy.
+      </div>
+    </section>
+
+    <section id="static">
+      <h3>Public Static Files</h3>
+      <p>To serve files from the <code>public/</code> directory, register the static route in your application bootstrap:</p>
+      <pre><code class="language-go">// app/bootstrap/app.go
+r.Static("/public", "./public")</code></pre>
+      <p>For example, a file at <code>public/robots.txt</code> is served from <code>http://localhost:8080/public/robots.txt</code>.</p>
+      <div class="callout">
+        <strong>Note</strong>
+        <code>http.Dir</code> prevents path traversal. Requests for directories return a 404 JSON response; directory listings are not exposed.
+      </div>
+    </section>
+    <section id="cli">
+      <h3>CLI Commands</h3>
+      <pre><code>go run ./cmd/lokago --help
+go run ./cmd/lokago serve
+go run ./cmd/lokago serve --watch
+go run ./cmd/lokago module:list
+go run ./cmd/lokago make:module blog
+go run ./cmd/lokago make:migration create_posts_table
+go run ./cmd/lokago migrate
+go run ./cmd/lokago migrate:status
+go run ./cmd/lokago migrate:rollback
+go run ./cmd/lokago db:seed</code></pre>
+      <p>For development auto-restart (file watch mode):</p>
+      <pre><code>go run ./cmd/lokago serve --watch --watch-cmd "go run ." --watch-interval 800ms</code></pre>
+      <p class="small">Watch mode monitors Go/config/template/static files, restarts the app process on changes, and is intended for local development (not in-process hot swap). CLI commands use the same application bootstrap as runtime.</p>
+    </section>
+
+    <section id="testing">
+      <h3>Testing & Quality</h3>
+      <pre><code>gofmt -w .
+go vet ./...
+go test ./...
+go test -race ./...</code></pre>
+      <div class="grid">
+        <div class="card">
+          <h4>Tests worth having</h4>
+          <ul>
+            <li>Unit tests for services/use cases (domain/application)</li>
+            <li>HTTP handler tests (status + JSON envelope)</li>
+            <li>Integration tests for module + DB (SQLite/Postgres)</li>
+            <li>AuthN/AuthZ middleware behavior tests (401/403)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Testing patterns used in the project</h4>
+          <ul>
+            <li><code>httptest</code> for endpoint tests</li>
+            <li>Temporary SQLite DB for integration tests</li>
+            <li>Per-test YAML config files</li>
+            <li>Real app boot to validate lifecycle wiring</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="best-practices">
+      <h3>Development and deployment practices</h3>
+      <div class="grid">
+        <div class="card">
+          <h4>Architecture</h4>
+          <ul>
+            <li>Keep module boundaries intact. Prefer contracts or application-level ports over querying another module’s tables directly.</li>
+            <li>Put business rules in <code>domain</code> or <code>application</code>, not in HTTP controllers.</li>
+            <li>Keep domain-specific behavior out of <code>pkg/*</code>; that directory is for reusable framework code.</li>
+            <li>Use the container to wire dependencies, but make registrations easy to find and understand.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>HTTP / API</h4>
+          <ul>
+            <li>Use the response helpers such as <code>JSONOK</code> and <code>JSONFail</code> to keep API responses consistent.</li>
+            <li>Validate incoming data at the HTTP boundary, before passing it to application logic.</li>
+            <li>Return a safe error message to clients for 5xx responses; keep diagnostic details in server-side logs.</li>
+            <li>Set request timeouts and body-size limits. Configure CORS and trusted proxies for the actual deployment environment.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Security</h4>
+          <ul>
+            <li>Do not run JWT-based authentication with missing or weak secrets. Keep secrets outside source control and rotate them when needed.</li>
+            <li>Use HTTPS in production. If TLS terminates at a reverse proxy, configure trusted proxies correctly.</li>
+            <li>Treat authentication (who the user is) and authorization (what they can do) as separate concerns.</li>
+            <li>Hash passwords with a suitable password-hashing algorithm such as Argon2id or bcrypt. Never store plaintext passwords.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Operations</h4>
+          <ul>
+            <li>Set <code>shutdown_timeout_seconds</code> to give in-flight requests time to finish during shutdown.</li>
+            <li>Run reviewed migrations as part of deployment rather than enabling automatic schema changes without a release plan.</li>
+            <li>Add metrics, tracing, and request-log correlation where they help you operate and troubleshoot the service.</li>
+            <li>When running multiple instances, use shared session and rate-limit storage such as a database or Redis. In-memory stores are local to one process.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout ok">
+        <strong>A practical starting point</strong>
+        Start with the parts your application needs. Keep business code inside its module, make dependencies explicit, and review database, authentication, proxy, and CORS settings before deployment.
+      </div>
+    </section>
+
+    <div class="footer">
+      LokaGo documentation · HTML version: <code>html/index.html</code> and <code>docs/html/index.html</code>.
+    </div>
+  </main>
+</div>
+</body>
+</html>

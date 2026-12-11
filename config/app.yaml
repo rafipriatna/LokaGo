@@ -1,0 +1,35 @@
+name: lokago
+env: local
+port: 8080
+debug: true
+log_level: info
+log_format: text
+shutdown_timeout_seconds: 10
+
+http:
+  max_body_bytes: 2097152
+  request_timeout_seconds: 30
+  cors_origin: ""
+  rate_limit: 120
+  rate_window_seconds: 60
+  trusted_proxies: []
+
+auth:
+  enabled: false
+  jwt_secret: ""
+  # Optional key rotation map: kid -> secret
+  jwt_secrets: {}
+  jwt_active_kid: ""
+  issuer: ""
+  audience: ""
+  leeway_seconds: 0
+  revoked_jtis: []
+  bootstrap_admin_subjects: ""
+
+db:
+  enabled: false
+  driver: postgres
+  dsn: ""
+  auto_migrate: false
+  # Example Postgres DSN:
+  # dsn: "postgres://user:password@localhost:5432/app?sslmode=disable"

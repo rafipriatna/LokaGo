@@ -1,0 +1,17 @@
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Environment / local runtime
+.env
+storage/app.db
+storage/*.db
+
+# Binaries
+/lokago
+/bin/
+
+# Local tooling dirs (do not commit)
+/.github/
+/.commandcode/
