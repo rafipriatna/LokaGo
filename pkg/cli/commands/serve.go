@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/lokago/lokago/app"
+	"github.com/lokago/lokago/app/bootstrap"
 	"github.com/spf13/cobra"
 )
 
@@ -37,6 +38,7 @@ func ServeCmd(newApp func() *app.Application) *cobra.Command {
 			if err := a.Boot(); err != nil {
 				return err
 			}
+			bootstrap.RegisterRoutes(a)
 			fmt.Printf("LokaGo serving on %s\n", addr)
 			return a.Listen(addr)
 		},
