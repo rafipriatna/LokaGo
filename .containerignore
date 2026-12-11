@@ -1,0 +1,14 @@
+.git
+.github
+.commandcode
+.idea
+.vscode
+tmp
+bin
+out
+dist
+*.log
+.env
+storage/*.db
+storage/*.sqlite
+storage/*.sqlite3

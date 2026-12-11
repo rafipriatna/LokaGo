@@ -47,9 +47,49 @@ Useful starter endpoints:
 - `GET /api/example` — Example JSON response
 - `GET /public/*` — Public static assets
 
+## Containerized Development with Podman
+
+This project is configured for containerized development using Podman, with a `Containerfile` and `compose.yaml` provided out of the box.
+
+### Start the Development Server
+
+Run the development server with hot-reloading enabled via `lokago serve --watch`. The source code is mounted directly from the host machine, so changes are automatically detected.
+
+```bash
+# Using podman compose (v4+) or podman-compose
+make podman-dev
+
+# Or run directly:
+podman compose -f compose.yaml up --build
+```
+
+### Useful Commands
+
+```bash
+make podman-logs    # Stream application logs
+make podman-shell   # Open an interactive shell inside the container
+make podman-down    # Stop and remove containers
+```
+
+### Configuration Notes
+
+- **Port forwarding:** The default application port (`8080`) is exposed on the host at `http://localhost:8080`.
+- **Environment variables:** The `.env` file is automatically loaded through `env_file`.
+- **Live reloading:** The project source directory is bind-mounted into the container, allowing `lokago serve --watch` to detect code changes and automatically restart the development server.
+- **Build cache persistence:** Go module cache (`/go/pkg/mod`) and build cache (`/root/.cache/go-build`) are persisted in named volumes to speed up subsequent builds and restarts.
+- **SELinux compatibility:** On Fedora/RHEL-based systems, volume mounts use the `:Z` suffix for proper SELinux labeling. This is already configured in `compose.yaml`.
+
+### Production Image
+
+A production-ready image can also be built using the `runtime` target:
+
+```bash
+podman build --target runtime -t lokago:prod -f Containerfile .
+```
+
 ## Documentation
 
-The full framework guide is available in [docs/html/index.html](docs/html/index.html) (also mirrored at [html/index.html](html/index.html)).
+The full framework guide is available in [docs/index.html](docs/index.html).
 
 It covers routing, controllers, modules, configuration, database and migrations, security defaults, static files, CLI usage, testing, and best practices.
 
